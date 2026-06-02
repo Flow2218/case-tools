@@ -12,6 +12,7 @@ const state = {
 const els = {
   dataStatus: document.querySelector("#dataStatus"),
   refreshDataBtn: document.querySelector("#refreshDataBtn"),
+  workbookFileInput: document.querySelector("#workbookFileInput"),
   searchInput: document.querySelector("#searchInput"),
   searchBtn: document.querySelector("#searchBtn"),
   clearSearchBtn: document.querySelector("#clearSearchBtn"),
@@ -88,7 +89,17 @@ function bindEvents() {
     applySearch();
   });
 
-  els.refreshDataBtn.addEventListener("click", refreshWorkbook);
+  els.refreshDataBtn.addEventListener("click", () => {
+    els.workbookFileInput.value = "";
+    els.workbookFileInput.click();
+  });
+
+  els.workbookFileInput.addEventListener("change", () => {
+    const file = els.workbookFileInput.files?.[0];
+    if (file) {
+      refreshWorkbook(file);
+    }
+  });
 
   els.selectVisibleBtn.addEventListener("click", () => {
     for (const row of state.visibleRows) {
@@ -149,16 +160,25 @@ function clearSelectedRows() {
   renderSelection();
 }
 
-async function refreshWorkbook() {
+async function refreshWorkbook(file) {
+  if (!isXlsxFile(file)) {
+    els.dataStatus.textContent = "表格格式不对，请选择 .xlsx 格式文件";
+    return;
+  }
   const originalText = els.refreshDataBtn.textContent;
   els.refreshDataBtn.disabled = true;
-  els.refreshDataBtn.textContent = "刷新中";
-  els.dataStatus.textContent = "正在读取本地 agent.xlsx";
+  els.refreshDataBtn.textContent = "更新中";
+  els.dataStatus.textContent = `正在更新表格：${file.name}`;
   try {
-    const response = await fetch("/api/refresh", { method: "POST" });
+    const formData = new FormData();
+    formData.append("workbook", file);
+    const response = await fetch("/api/refresh", {
+      method: "POST",
+      body: formData
+    });
     const payload = await response.json();
     if (!response.ok || !payload.ok) {
-      throw new Error(payload.error || "刷新失败");
+      throw new Error(payload.error || "更新失败");
     }
     await loadWorkbookData({ clearSelection: true });
   } catch (error) {
@@ -167,6 +187,10 @@ async function refreshWorkbook() {
     els.refreshDataBtn.disabled = false;
     els.refreshDataBtn.textContent = originalText;
   }
+}
+
+function isXlsxFile(file) {
+  return Boolean(file?.name && /\.xlsx$/i.test(file.name));
 }
 
 function renderShell() {
