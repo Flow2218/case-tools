@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Agent Case Tools</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="sidebar" aria-label="搜索条件">
+        <div class="brand">
+          <div class="brand-title-row">
+            <div class="brand-mark">C</div>
+            <h1>Case Tools</h1>
+          </div>
+          <div class="brand-meta-row">
+            <p id="dataStatus">加载表格数据中</p>
+            <button id="refreshDataBtn" class="refresh-button" type="button">刷新表格</button>
+          </div>
+        </div>
+
+        <section class="panel">
+          <label for="searchInput">搜索内容</label>
+          <input id="searchInput" type="search" placeholder="输入任意想搜索的内容" />
+
+          <div class="search-actions">
+            <button id="searchBtn" class="primary-button" type="button">搜索</button>
+            <button id="clearSearchBtn" type="button">清空</button>
+          </div>
+        </section>
+
+        <section class="panel result-panel">
+          <div class="panel-title">
+            <h2>搜索结果</h2>
+            <span id="resultCount">0</span>
+          </div>
+          <div id="searchResults" class="search-results"></div>
+        </section>
+
+        <section class="panel sql-generate-panel">
+          <div class="panel-title">
+            <h2>SQL 生成</h2>
+            <button id="copySqlDraftBtn" type="button" disabled>复制</button>
+          </div>
+          <textarea id="sqlDraftOutput" spellcheck="false" placeholder="后续根据已选内容生成 SQL"></textarea>
+        </section>
+      </aside>
+
+      <section class="workspace">
+        <header class="toolbar">
+          <div>
+            <h2 id="activeSheetTitle">表格内容</h2>
+            <p id="activeSheetMeta">选择 tab 后查看表格行</p>
+          </div>
+          <div class="toolbar-actions">
+            <button id="selectVisibleBtn" type="button">选择当前结果</button>
+            <button id="clearSelectedBtn" type="button">取消选择</button>
+          </div>
+        </header>
+
+        <nav id="sheetTabs" class="sheet-tabs" aria-label="表格 Tab"></nav>
+
+        <div class="table-wrap">
+          <table id="caseTable">
+            <thead id="tableHead"></thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <aside class="inspector" aria-label="选中内容">
+        <section class="panel selected-panel">
+          <div class="panel-title">
+            <div class="panel-title-main">
+              <h2>已选内容</h2>
+              <button id="clearSelectedPanelBtn" type="button">清空</button>
+            </div>
+            <span id="selectedCount">0</span>
+          </div>
+          <div id="selectedRows" class="selected-rows"></div>
+        </section>
+
+        <section class="panel generated-panel">
+          <div class="panel-title">
+            <h2>生成内容</h2>
+            <button id="copyGeneratedBtn" type="button">复制</button>
+          </div>
+          <textarea id="generatedOutput" spellcheck="false"></textarea>
+        </section>
+
+        <section class="panel submit-preview-panel">
+          <div class="panel-title">
+            <h2>后端提交预览</h2>
+            <button id="copySubmitPreviewBtn" type="button">复制</button>
+          </div>
+          <div id="submitPreview" class="submit-preview"></div>
+        </section>
+      </aside>
+    </main>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
